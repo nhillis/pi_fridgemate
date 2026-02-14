@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FridgeMate - Grocery Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>FridgeMate</h1>
+    <p class="subtitle">Grocery &amp; Food Delivery Tracker</p>
+  </header>
+
+  <main>
+    <!-- Stats Dashboard -->
+    <section id="stats" class="stats-bar">
+      <div class="stat" data-filter="active">
+        <span class="stat-number" id="stat-total">0</span>
+        <span class="stat-label">Total Items</span>
+      </div>
+      <div class="stat stat-fresh" data-filter="fresh">
+        <span class="stat-number" id="stat-fresh">0</span>
+        <span class="stat-label">Fresh</span>
+      </div>
+      <div class="stat stat-warning" data-filter="expiring_soon">
+        <span class="stat-number" id="stat-expiring">0</span>
+        <span class="stat-label">Expiring Soon</span>
+      </div>
+      <div class="stat stat-danger" data-filter="expired">
+        <span class="stat-number" id="stat-expired">0</span>
+        <span class="stat-label">Expired</span>
+      </div>
+    </section>
+
+    <!-- Add Item Form -->
+    <section id="add-section">
+      <button id="toggle-form-btn" class="btn btn-primary btn-large">+ Add Grocery Item</button>
+      <form id="item-form" class="hidden">
+        <h2 id="form-title">Add New Item</h2>
+        <input type="hidden" id="edit-id">
+
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label for="name">Item Name *</label>
+            <input type="text" id="name" required placeholder="e.g. Whole Milk">
+          </div>
+          <div class="form-group flex-1">
+            <label for="category">Category</label>
+            <select id="category">
+              <option value="produce">Produce</option>
+              <option value="dairy">Dairy</option>
+              <option value="meat">Meat & Seafood</option>
+              <option value="bakery">Bakery</option>
+              <option value="frozen">Frozen</option>
+              <option value="beverages">Beverages</option>
+              <option value="snacks">Snacks</option>
+              <option value="condiments">Condiments & Sauces</option>
+              <option value="deli">Deli</option>
+              <option value="leftovers">Leftovers</option>
+              <option value="other" selected>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="quantity">Quantity</label>
+            <input type="number" id="quantity" value="1" min="0" step="any">
+          </div>
+          <div class="form-group flex-1">
+            <label for="unit">Unit</label>
+            <select id="unit">
+              <option value="item">item(s)</option>
+              <option value="lb">lb</option>
+              <option value="oz">oz</option>
+              <option value="gal">gal</option>
+              <option value="qt">qt</option>
+              <option value="pt">pt</option>
+              <option value="cup">cup</option>
+              <option value="L">L</option>
+              <option value="mL">mL</option>
+              <option value="kg">kg</option>
+              <option value="g">g</option>
+              <option value="pack">pack</option>
+              <option value="bag">bag</option>
+              <option value="box">box</option>
+              <option value="can">can</option>
+              <option value="bottle">bottle</option>
+              <option value="jar">jar</option>
+              <option value="dozen">dozen</option>
+            </select>
+          </div>
+          <div class="form-group flex-1">
+            <label for="size">Size / Weight</label>
+            <input type="text" id="size" placeholder="e.g. 64 oz, family size">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="purchase_date">Date Purchased / Received *</label>
+            <input type="date" id="purchase_date" required>
+          </div>
+          <div class="form-group flex-1">
+            <label for="expiration_date">Expiration Date *</label>
+            <input type="date" id="expiration_date" required>
+          </div>
+          <div class="form-group flex-1">
+            <label for="storage_location">Storage Location</label>
+            <select id="storage_location">
+              <option value="fridge">Fridge</option>
+              <option value="freezer">Freezer</option>
+              <option value="pantry">Pantry</option>
+              <option value="counter">Counter</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="notes">Notes (why you bought it, recipe plans, etc.)</label>
+          <textarea id="notes" rows="2" placeholder="e.g. For the pasta recipe this weekend"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="submit-btn">Add Item</button>
+          <button type="button" class="btn btn-secondary" id="cancel-btn">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Filters & Item List -->
+    <section id="list-section">
+      <div class="list-controls">
+        <div class="filter-group">
+          <select id="filter-status">
+            <option value="active">Active Items</option>
+            <option value="">All</option>
+            <option value="fresh">Fresh</option>
+            <option value="expiring_soon">Expiring Soon</option>
+            <option value="expired">Expired</option>
+            <option value="consumed">Consumed</option>
+            <option value="discarded">Discarded</option>
+          </select>
+          <select id="filter-category">
+            <option value="">All Categories</option>
+            <option value="produce">Produce</option>
+            <option value="dairy">Dairy</option>
+            <option value="meat">Meat & Seafood</option>
+            <option value="bakery">Bakery</option>
+            <option value="frozen">Frozen</option>
+            <option value="beverages">Beverages</option>
+            <option value="snacks">Snacks</option>
+            <option value="condiments">Condiments & Sauces</option>
+            <option value="deli">Deli</option>
+            <option value="leftovers">Leftovers</option>
+            <option value="other">Other</option>
+          </select>
+          <select id="filter-storage">
+            <option value="">All Locations</option>
+            <option value="fridge">Fridge</option>
+            <option value="freezer">Freezer</option>
+            <option value="pantry">Pantry</option>
+            <option value="counter">Counter</option>
+          </select>
+          <select id="filter-sort">
+            <option value="expiration">By Expiration</option>
+            <option value="name">By Name</option>
+            <option value="purchased">By Purchase Date</option>
+            <option value="added">Recently Added</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="items-list" class="items-list">
+        <!-- Items rendered here by JS -->
+      </div>
+
+      <div id="empty-state" class="empty-state hidden">
+        <p>No items found. Add your first grocery item above!</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Confirmation Modal -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal">
+      <p id="modal-message"></p>
+      <div class="modal-actions">
+        <button class="btn btn-danger" id="modal-confirm">Confirm</button>
+        <button class="btn btn-secondary" id="modal-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
