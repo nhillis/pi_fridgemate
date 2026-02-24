@@ -294,3 +294,147 @@ function escapeHtml(text) {
   div.textContent = text;
   return div.innerHTML;
 }
+
+// --- Alexa Notifications ---
+const alexaStatusBadge = document.getElementById('alexa-status-badge');
+const alexaConnectBtn = document.getElementById('alexa-connect-btn');
+const alexaDisconnectBtn = document.getElementById('alexa-disconnect-btn');
+const alexaTestBtn = document.getElementById('alexa-test-btn');
+const alexaNotifyBtn = document.getElementById('alexa-notify-btn');
+const alexaDevices = document.getElementById('alexa-devices');
+const alexaDeviceList = document.getElementById('alexa-device-list');
+const alexaPreviewText = document.getElementById('alexa-preview-text');
+const alexaLast = document.getElementById('alexa-last');
+const alexaLastText = document.getElementById('alexa-last-text');
+
+// Toggle Alexa panel
+document.getElementById('alexa-toggle').addEventListener('click', () => {
+  document.getElementById('alexa-body').classList.toggle('hidden');
+});
+
+function updateAlexaUI(status) {
+  if (status.connected) {
+    alexaStatusBadge.textContent = `Connected (${status.deviceCount} devices)`;
+    alexaStatusBadge.className = 'alexa-status alexa-connected';
+    alexaConnectBtn.disabled = true;
+    alexaDisconnectBtn.disabled = false;
+    alexaTestBtn.disabled = false;
+    alexaNotifyBtn.disabled = false;
+
+    if (status.devices && status.devices.length > 0) {
+      alexaDevices.classList.remove('hidden');
+      alexaDeviceList.textContent = status.devices.map(d => d.name).join(', ');
+    }
+  } else {
+    alexaStatusBadge.textContent = 'Disconnected';
+    alexaStatusBadge.className = 'alexa-status';
+    alexaConnectBtn.disabled = false;
+    alexaDisconnectBtn.disabled = true;
+    alexaTestBtn.disabled = true;
+    alexaNotifyBtn.disabled = true;
+    alexaDevices.classList.add('hidden');
+  }
+}
+
+async function alexaLoadStatus() {
+  try {
+    const res = await fetch(`${API}/alexa/status`);
+    const status = await res.json();
+    updateAlexaUI(status);
+  } catch (e) {
+    // Alexa not configured yet - that's fine
+  }
+}
+
+async function alexaLoadPreview() {
+  try {
+    const res = await fetch(`${API}/notifications/preview`);
+    const data = await res.json();
+    alexaPreviewText.textContent = data.message;
+  } catch (e) {
+    alexaPreviewText.textContent = 'Could not load preview.';
+  }
+}
+
+async function alexaLoadLast() {
+  try {
+    const res = await fetch(`${API}/notifications/last`);
+    const data = await res.json();
+    if (data.timestamp) {
+      alexaLast.classList.remove('hidden');
+      const time = new Date(data.timestamp).toLocaleString();
+      alexaLastText.textContent = `[${time}] ${data.message} (announced: ${data.announced})`;
+    }
+  } catch (e) {
+    // No last notification
+  }
+}
+
+async function alexaConnect() {
+  alexaConnectBtn.disabled = true;
+  alexaConnectBtn.textContent = 'Connecting...';
+  try {
+    const res = await fetch(`${API}/alexa/connect`, { method: 'POST' });
+    const status = await res.json();
+    if (status.error) {
+      alert(`Connection failed: ${status.error}`);
+    } else {
+      updateAlexaUI(status);
+    }
+  } catch (e) {
+    alert('Connection failed. Check server logs.');
+  }
+  alexaConnectBtn.textContent = 'Connect to Alexa';
+  alexaConnectBtn.disabled = false;
+}
+
+async function alexaDisconnect() {
+  await fetch(`${API}/alexa/disconnect`, { method: 'POST' });
+  updateAlexaUI({ connected: false });
+}
+
+async function alexaTest() {
+  alexaTestBtn.disabled = true;
+  alexaTestBtn.textContent = 'Sending...';
+  try {
+    const res = await fetch(`${API}/alexa/test`, { method: 'POST' });
+    const data = await res.json();
+    if (data.error) {
+      alert(`Test failed: ${data.error}`);
+    } else {
+      alert('Test announcement sent! Check your Echo.');
+    }
+  } catch (e) {
+    alert('Test failed. Check server logs.');
+  }
+  alexaTestBtn.textContent = 'Test Announcement';
+  alexaTestBtn.disabled = false;
+}
+
+async function alexaSendNow() {
+  alexaNotifyBtn.disabled = true;
+  alexaNotifyBtn.textContent = 'Sending...';
+  try {
+    const res = await fetch(`${API}/notifications/send`, { method: 'POST' });
+    const data = await res.json();
+    if (data.error) {
+      alert(`Notification failed: ${data.error}`);
+    } else if (!data.announced && data.itemsExpiring === 0 && data.itemsExpired === 0) {
+      alert('No items are expiring or expired. Nothing to announce!');
+    } else {
+      alert(`Announced: ${data.message}`);
+    }
+    alexaLoadLast();
+  } catch (e) {
+    alert('Notification failed. Check server logs.');
+  }
+  alexaNotifyBtn.textContent = 'Send Expiration Alert Now';
+  alexaNotifyBtn.disabled = false;
+}
+
+// Load Alexa state on page load
+document.addEventListener('DOMContentLoaded', () => {
+  alexaLoadStatus();
+  alexaLoadPreview();
+  alexaLoadLast();
+});

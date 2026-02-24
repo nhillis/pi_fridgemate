@@ -380,6 +380,101 @@ main {
   justify-content: flex-end;
 }
 
+/* --- Alexa Panel --- */
+.alexa-panel {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+
+.alexa-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.alexa-header:hover {
+  background: var(--color-bg);
+}
+
+.alexa-header h2 {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.alexa-status {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.alexa-status.alexa-connected {
+  background: var(--color-fresh-bg);
+  color: var(--color-fresh);
+}
+
+.alexa-body {
+  padding: 0 1rem 1rem;
+}
+
+.alexa-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.alexa-devices {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.alexa-preview {
+  font-size: 0.8rem;
+  background: var(--color-bg);
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius);
+  margin-bottom: 0.5rem;
+}
+
+.alexa-preview p,
+.alexa-last p {
+  margin-top: 0.25rem;
+  color: var(--color-text-muted);
+}
+
+.alexa-last {
+  font-size: 0.8rem;
+  background: var(--color-bg);
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius);
+  margin-bottom: 0.5rem;
+}
+
+.alexa-hint {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.alexa-hint code {
+  background: var(--color-bg);
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+  font-size: 0.7rem;
+}
+
 /* --- Utility --- */
 .hidden { display: none !important; }
 

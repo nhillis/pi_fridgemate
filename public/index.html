@@ -129,6 +129,34 @@
       </form>
     </section>
 
+    <!-- Alexa Notifications -->
+    <section id="alexa-section" class="alexa-panel">
+      <div class="alexa-header" id="alexa-toggle">
+        <h2>Alexa Notifications</h2>
+        <span class="alexa-status" id="alexa-status-badge">Disconnected</span>
+      </div>
+      <div id="alexa-body" class="alexa-body hidden">
+        <div class="alexa-controls">
+          <button class="btn btn-primary btn-sm" id="alexa-connect-btn" onclick="alexaConnect()">Connect to Alexa</button>
+          <button class="btn btn-secondary btn-sm" id="alexa-disconnect-btn" onclick="alexaDisconnect()" disabled>Disconnect</button>
+          <button class="btn btn-secondary btn-sm" id="alexa-test-btn" onclick="alexaTest()" disabled>Test Announcement</button>
+          <button class="btn btn-primary btn-sm" id="alexa-notify-btn" onclick="alexaSendNow()" disabled>Send Expiration Alert Now</button>
+        </div>
+        <div id="alexa-devices" class="alexa-devices hidden">
+          <strong>Devices:</strong> <span id="alexa-device-list"></span>
+        </div>
+        <div id="alexa-preview" class="alexa-preview">
+          <strong>Next announcement preview:</strong>
+          <p id="alexa-preview-text">Loading...</p>
+        </div>
+        <div id="alexa-last" class="alexa-last hidden">
+          <strong>Last notification:</strong>
+          <p id="alexa-last-text"></p>
+        </div>
+        <p class="alexa-hint">Daily alerts are sent automatically via the schedule in your <code>.env</code> file (default: 9:00 AM).</p>
+      </div>
+    </section>
+
     <!-- Filters & Item List -->
     <section id="list-section">
       <div class="list-controls">

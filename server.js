@@ -1,6 +1,10 @@
+require('dotenv').config();
 const express = require('express');
 const path = require('path');
+const cron = require('node-cron');
 const db = require('./db');
+const alexa = require('./alexa');
+const notifications = require('./notifications');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -162,6 +166,86 @@ app.get('/api/categories', (req, res) => {
   const rows = db.prepare('SELECT DISTINCT category FROM items ORDER BY category').all();
   res.json(rows.map(r => r.category));
 });
+
+// --- Alexa & Notification Routes ---
+
+// Get Alexa connection status
+app.get('/api/alexa/status', (req, res) => {
+  res.json(alexa.getStatus());
+});
+
+// Connect to Alexa (starts proxy auth if needed)
+app.post('/api/alexa/connect', async (req, res) => {
+  try {
+    const status = await alexa.init();
+    res.json(status);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Disconnect from Alexa
+app.post('/api/alexa/disconnect', (req, res) => {
+  alexa.disconnect();
+  res.json({ connected: false });
+});
+
+// Send a test announcement
+app.post('/api/alexa/test', async (req, res) => {
+  try {
+    const status = alexa.getStatus();
+    if (!status.connected) {
+      await alexa.init();
+    }
+    const deviceName = req.body.device || process.env.ALEXA_DEVICE_NAME || null;
+    const result = await alexa.announce('FridgeMate is connected and ready to send expiration alerts.', deviceName);
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Get items expiring soon (preview what would be announced)
+app.get('/api/notifications/preview', (req, res) => {
+  const days = parseInt(req.query.days, 10) || undefined;
+  const items = notifications.getExpiringItems(days);
+  const message = notifications.buildMessage(items);
+  res.json({ ...items, message: message || 'No items expiring or expired.' });
+});
+
+// Trigger notification now
+app.post('/api/notifications/send', async (req, res) => {
+  try {
+    const result = await notifications.checkAndNotify();
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Get last notification result
+app.get('/api/notifications/last', (req, res) => {
+  const last = notifications.getLastNotification();
+  res.json(last || { message: 'No notifications sent yet.' });
+});
+
+// --- Cron Scheduling ---
+
+const cronExpression = process.env.NOTIFICATION_CRON || '0 9 * * *';
+if (cron.validate(cronExpression)) {
+  cron.schedule(cronExpression, async () => {
+    console.log(`[${new Date().toISOString()}] Running scheduled expiration check...`);
+    try {
+      const result = await notifications.checkAndNotify();
+      console.log(`Notification result: ${result.message} (announced: ${result.announced})`);
+    } catch (err) {
+      console.error('Scheduled notification failed:', err.message);
+    }
+  });
+  console.log(`Expiration check scheduled: ${cronExpression}`);
+} else {
+  console.warn(`Invalid cron expression: "${cronExpression}", notifications disabled.`);
+}
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`FridgeMate running at http://localhost:${PORT}`);
